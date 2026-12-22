@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>신들의 전쟁</title>
+  <meta name="theme-color" content="#090b12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="신들의 전쟁">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #090b12; color: #f5efe0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      overscroll-behavior: none; touch-action: none;
+      position: fixed; inset: 0;
+    }
+    #unity-container {
+      position: fixed; inset: 0;
+      width: 100vw; height: 100vh;
+      width: 100dvw; height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      background: #090b12;
+    }
+    #unity-canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+      background: #090b12;
+      outline: none;
+    }
+    /* 로딩 오버레이 */
+    #loading-overlay {
+      position: fixed; inset: 0; z-index: 40;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #182038 0%, #090b12 72%);
+      gap: 16px;
+    }
+    #loading-crest { width: 112px; height: 112px; border-radius: 24px; border: 2px solid #e6c164; box-shadow: 0 10px 32px rgba(0,0,0,0.65); }
+    #loading-title { font-size: 20px; font-weight: 800; color: #f3d27a; letter-spacing: 0.04em; }
+    .bar-track { width: min(320px, 72vw); height: 10px; border-radius: 999px; background: rgba(255,255,255,0.12); border: 1px solid rgba(243,210,122,0.4); overflow: hidden; }
+    .bar-fill { width: 2%; height: 100%; background: linear-gradient(90deg, #c89434, #ffe18c); transition: width 0.15s ease-out; }
+    #loading-pct { font-size: 13px; color: #b8c0d4; }
+
+    /* 비밀번호 잠금 게이트 (PWA 직접 접속 보호용) */
+    #gate-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      display: none; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 38%, #1c2440 0%, #090b12 75%);
+      padding: 20px;
+    }
+    .gate-card {
+      width: min(380px, 90vw);
+      background: rgba(13, 16, 28, 0.96);
+      border: 1.5px solid #d9b154;
+      border-radius: 18px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.75);
+    }
+    .gate-card img { width: 84px; height: 84px; border-radius: 18px; border: 1.5px solid #e7c46a; margin-bottom: 10px; }
+    .gate-card h1 { margin: 0 0 6px; font-size: 21px; color: #f5d57e; }
+    .gate-card p { margin: 0 0 16px; font-size: 13px; color: #aeb6c9; line-height: 1.45; }
+    .gate-input {
+      width: 100%; height: 46px; border-radius: 10px;
+      border: 1.5px solid rgba(243,210,122,0.45);
+      background: #070910; color: #fff; font-size: 20px; font-weight: 700;
+      text-align: center; letter-spacing: 0.22em; outline: none;
+      -webkit-user-select: text; user-select: text;
+    }
+    .gate-btn {
+      margin-top: 12px; width: 100%; height: 46px; border-radius: 10px; border: none;
+      background: linear-gradient(180deg, #eec867 0%, #b88428 100%);
+      color: #161108; font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .gate-err { margin-top: 10px; font-size: 13px; color: #ff7b72; min-height: 18px; }
+
+    /* 우상단 전체화면 / PWA 설치 도우미 알약 버튼 (홈 화면 앱 실행 시 자동 숨김!) */
+    #pwa-pill {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%; transform: translateX(-50%);
+      z-index: 50;
+      display: none; align-items: center; gap: 6px;
+      background: rgba(12, 15, 26, 0.86);
+      border: 1.5px solid rgba(243, 210, 122, 0.82);
+      color: #ffe394;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px; font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+      cursor: pointer;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    #pwa-pill .close-x {
+      margin-left: 4px; padding: 0 4px; color: #9aa3b8; font-weight: 700;
+    }
+
+    /* 아이폰 '홈 화면에 추가' 안내 모달 */
+    #ios-modal {
+      position: fixed; inset: 0; z-index: 70;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(4, 6, 12, 0.82);
+      padding: 18px;
+    }
+    .ios-box {
+      width: min(430px, 92vw);
+      background: #101423;
+      border: 1.5px solid #e6c164;
+      border-radius: 18px;
+      padding: 20px 20px 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+    .ios-box h2 { margin: 0 0 10px; font-size: 18px; color: #f5d57e; }
+    .ios-step {
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 13.5px; line-height: 1.5; color: #e9ecf5;
+    }
+    .ios-step b { color: #ffe08a; }
+    .ios-close {
+      margin-top: 10px; width: 100%; height: 42px; border-radius: 10px; border: none;
+      background: linear-gradient(180deg, #eec867, #b88428);
+      color: #151006; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+
+    /* 세로 모드 회전 안내 */
+    #rotate-notice {
+      position: fixed; inset: 0; z-index: 55;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(9, 11, 18, 0.94);
+      text-align: center; padding: 24px; gap: 12px;
+    }
+    @media (orientation: portrait) and (max-width: 900px) {
+      #rotate-notice.armed { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+  </div>
+
+  <button id="pwa-pill" type="button">
+    <span id="pwa-pill-label">📲 앱처럼 전체화면 실행</span>
+    <span class="close-x" id="pwa-pill-hide" title="숨기기">✕</span>
+  </button>
+
+  <div id="loading-overlay">
+    <img id="loading-crest" src="apple-touch-icon.png" alt="신들의 전쟁">
+    <div id="loading-title">신들의 전쟁</div>
+    <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+    <div id="loading-pct">신전 불러오는 중... 0%</div>
+  </div>
+
+  <div id="gate-overlay">
+    <form class="gate-card" id="gate-form">
+      <img src="apple-touch-icon.png" alt="신들의 전쟁">
+      <h1>신들의 전쟁</h1>
+      <p>전용 전체화면 앱(PWA) 에디션<br>입장 비밀번호를 입력해 주세요 (최초 1회만 입력)</p>
+      <input id="gate-pw" class="gate-input" type="password" inputmode="numeric" placeholder="•••••" autocomplete="off">
+      <button class="gate-btn" type="submit">입장하기</button>
+      <div class="gate-err" id="gate-err"></div>
+      <div id="gate-ios-tip" style="display:none;margin-top:10px;padding:9px 11px;border-radius:10px;background:rgba(243,210,122,0.10);border:1px solid rgba(243,210,122,0.35);font-size:12px;color:#ffe49c;line-height:1.45;text-align:left;">
+        📲 <b>아이폰 100% 전체화면 꿀팁:</b> 사파리 <b>공유 [↑] → [홈 화면에 추가]</b>로 바탕화면에 설치 후 실행하면 사파리 주소창이 완전히 사라진 어플로 작동합니다!
+      </div>
+    </form>
+  </div>
+
+  <div id="ios-modal">
+    <div class="ios-box">
+      <h2>📲 아이폰 100% 전체화면(어플) 설치법</h2>
+      <div class="ios-step">1. 사파리 주소창 옆의 <b>공유 아이콘 [↑]</b> (또는 <b>[⋯] → 공유</b>)을 누릅니다.</div>
+      <div class="ios-step">2. 메뉴를 내려 <b>[홈 화면에 추가]</b> → <b>[추가]</b>를 누릅니다.</div>
+      <div class="ios-step">3. 아이폰 바탕화면에 생긴 <b>[신들의 전쟁]</b> 아이콘을 눌러 실행하면 <b>사파리 상태창·주소창이 완전히 사라진 100% 전체화면 어플</b>로 실행됩니다!</div>
+      <button class="ios-close" id="ios-modal-close" type="button">확인했어요</button>
+    </div>
+  </div>
+
+  <div id="rotate-notice">
+    <div style="font-size:44px;">📱↻</div>
+    <div style="font-size:18px;font-weight:800;color:#f5d57e;">화면을 가로로 돌려주세요</div>
+    <div style="font-size:13.5px;color:#b4bdd0;line-height:1.5;">신들의 전쟁은 가로 전체화면(16:9 / 19.5:9)에<br>최적화되어 있습니다.</div>
+  </div>
+
+  <script>
+    (function() {
+      const ENCRYPTED_MODE = true;
+      const ENC_PAYLOAD = {"salt": "FYM6vRivhUnmqP1KVSwTHg==", "iv": "j/wiCRT7gq4MFufD", "ct": "VVBEZPvNN7AUgCNHWVLgnoC0OZ21HpL9dPgkRFgpxFTsCCPXudzcVWBxvWLHQLgxhXvhhvCafrrhWYkYNuPL55r73gh9xl6BUUoT3srxehT5ENTG85ZzOadniUAvlGzsds4dkQb5W3ZLvL4aguHjZkIPJ8vaFzqKfSGN49H6MZu1y0yiSUM7j6Z6YqvbhVQCsmzG/SMZdJzXMfmnmn0UpScW0GOVXwqaWFNpcHxemLQdXYENPLxMwM9wyg2wfdMmIaW+E9N1/HRj+R1qBXHpfCCOPcPcjn1QXlfjHcE0Gba7Ibs=", "iter": 100000};
+      const PLAIN_PAYLOAD = {};
+      const PWA_DIRECT_URL = "https://tmd3952wls.github.io/elemental-legion/";
+      const STORAGE_KEY = "olympus_pwa_pw_v1";
+
+      const isStandalone = window.navigator.standalone === true ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.matchMedia("(display-mode: standalone)").matches;
+      const inIframe = (function() { try { return window.self !== window.top; } catch (e) { return true; } })();
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+      if ("serviceWorker" in navigator && !inIframe && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(function() {});
+      }
+
+      let deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", function(e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        updateHelperPill();
+      });
+
+      const pill = document.getElementById("pwa-pill");
+      const pillLabel = document.getElementById("pwa-pill-label");
+      const pillHide = document.getElementById("pwa-pill-hide");
+      const iosModal = document.getElementById("ios-modal");
+      let pillDismissed = false;
+
+      function canRequestDomFullscreen() {
+        const el = document.documentElement;
+        return !!(el.requestFullscreen || el.webkitRequestFullscreen);
+      }
+
+      function updateHelperPill() {
+        if (pillDismissed || isStandalone || document.fullscreenElement || document.webkitFullscreenElement) {
+          pill.style.display = "none";
+          return;
+        }
+        if (inIframe && isIOS && PWA_DIRECT_URL) {
+          pillLabel.textContent = "📲 아이폰 전체화면 앱으로 열기";
+          pill.style.display = "inline-flex";
+        } else if (isIOS) {
+          pillLabel.textContent = "📲 앱처럼 전체화면 설치";
+          pill.style.display = "inline-flex";
+        } else if (deferredPrompt) {
+          pillLabel.textContent = "📲 홈 화면 앱 설치";
+          pill.style.display = "inline-flex";
+        } else if (canRequestDomFullscreen()) {
+          pillLabel.textContent = "⛶ 전체화면";
+          pill.style.display = "inline-flex";
+        } else {
+          pill.style.display = "none";
+        }
+      }
+
+      pillHide.addEventListener("click", function(e) {
+        e.stopPropagation();
+        pillDismissed = true;
+        pill.style.display = "none";
+      });
+
+      pill.addEventListener("click", async function() {
+        if (inIframe && isIOS && PWA_DIRECT_URL) {
+          window.open(PWA_DIRECT_URL, "_blank");
+          return;
+        }
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt = null;
+          updateHelperPill();
+          return;
+        }
+        if (!isIOS && canRequestDomFullscreen()) {
+          const el = document.documentElement;
+          try {
+            if (el.requestFullscreen) await el.requestFullscreen();
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            if (screen.orientation && screen.orientation.lock) {
+              screen.orientation.lock("landscape").catch(function() {});
+            }
+          } catch (err) {
+            iosModal.style.display = "flex";
+          }
+          updateHelperPill();
+          return;
+        }
+        iosModal.style.display = "flex";
+      });
+
+      document.getElementById("ios-modal-close").addEventListener("click", function() {
+        iosModal.style.display = "none";
+      });
+      document.addEventListener("fullscreenchange", updateHelperPill);
+      document.addEventListener("webkitfullscreenchange", updateHelperPill);
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+
+      async function decryptBootConfig(pw) {
+        const enc = new TextEncoder();
+        const keyMat = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+        const key = await crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: b64ToBytes(ENC_PAYLOAD.salt), iterations: ENC_PAYLOAD.iter, hash: "SHA-256" },
+          keyMat,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"]
+        );
+        const plainBuf = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: b64ToBytes(ENC_PAYLOAD.iv) },
+          key,
+          b64ToBytes(ENC_PAYLOAD.ct)
+        );
+        return JSON.parse(new TextDecoder().decode(plainBuf));
+      }
+
+      let unityStarted = false;
+      function launchUnity(boot) {
+        if (unityStarted) return;
+        unityStarted = true;
+        document.getElementById("gate-overlay").style.display = "none";
+        document.getElementById("rotate-notice").classList.add("armed");
+        const loading = document.getElementById("loading-overlay");
+        const fill = document.getElementById("bar-fill");
+        const pct = document.getElementById("loading-pct");
+        loading.style.display = "flex";
+        updateHelperPill();
+
+        const canvas = document.getElementById("unity-canvas");
+        const config = {
+          arguments: [],
+          dataUrl: boot.dataUrl,
+          frameworkUrl: boot.frameworkUrl,
+          codeUrl: boot.codeUrl,
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Haru",
+          productName: "Elemental Legion",
+          productVersion: boot.version || "3.9.2",
+          autoSyncPersistentDataPath: true
+        };
+
+        const script = document.createElement("script");
+        script.src = boot.loaderUrl;
+        script.onload = function() {
+          createUnityInstance(canvas, config, function(progress) {
+            const p = Math.min(100, Math.round(progress * 100));
+            fill.style.width = Math.max(3, p) + "%";
+            pct.textContent = "신전 불러오는 중... " + p + "%";
+          }).then(function() {
+            loading.style.display = "none";
+            window.scrollTo(0, 1);
+            // 알약이 게임의 뒤로 가기 버튼·재화 줄을 가리지 않게 잠시만 보여 준다
+            setTimeout(function() { pillDismissed = true; pill.style.display = "none"; }, 8000);
+          }).catch(function(err) {
+            pct.textContent = "로딩 오류: " + err;
+          });
+        };
+        document.body.appendChild(script);
+      }
+
+      async function init() {
+        if (!ENCRYPTED_MODE) {
+          launchUnity(PLAIN_PAYLOAD);
+          return;
+        }
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          try {
+            const boot = await decryptBootConfig(saved);
+            launchUnity(boot);
+            return;
+          } catch (e) {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        }
+        const gate = document.getElementById("gate-overlay");
+        const form = document.getElementById("gate-form");
+        const input = document.getElementById("gate-pw");
+        const errEl = document.getElementById("gate-err");
+        if (isIOS && !isStandalone) {
+          const tip = document.getElementById("gate-ios-tip");
+          if (tip) tip.style.display = "block";
+        }
+        gate.style.display = "flex";
+        form.addEventListener("submit", async function(ev) {
+          ev.preventDefault();
+          const pw = (input.value || "").trim();
+          if (!pw) return;
+          errEl.textContent = "확인 중...";
+          try {
+            const boot = await decryptBootConfig(pw);
+            localStorage.setItem(STORAGE_KEY, pw);
+            launchUnity(boot);
+          } catch (e) {
+            errEl.textContent = "비밀번호가 일치하지 않습니다.";
+            input.select();
+          }
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
