@@ -1,5 +1,5 @@
 // 이 게임 폴더(slot/) 전용. 같은 주소의 다른 게임 캐시는 건드리지 않는다.
-const PREFIX = 'slot-balatro-', CACHE = PREFIX + 'd4114190c1', SHELL = ["./","./game-d4114190c1.bin","./assets/index-i5U5fAug.css","./manifest.webmanifest","./apple-touch-icon.png","./assets/battle_bg.jpg","./assets/unit_sprites.png","./assets/jokers_and_symbols.png"];
+const PREFIX = 'slot-balatro-', CACHE = PREFIX + 'c42140179e', SHELL = ["./","./game-c42140179e.bin","./assets/index-C-oV_Nj5.css","./manifest.webmanifest","./apple-touch-icon.png","./assets/battle_bg.jpg","./assets/unit_sprites.png","./assets/jokers_and_symbols.png","./assets/jokers_extra_1.png","./assets/jokers_extra_2.png","./assets/boss_sprites.png"];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
