@@ -3,35 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>타짜 군단</title>
+<title>럭키 슬롯 원정대 · 30 스테이지 도트 로그라이트</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0c1424">
+<meta name="theme-color" content="#14101c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="타짜 군단">
+<meta name="apple-mobile-web-app-title" content="럭키슬롯원정대">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="./assets/index-C-oV_Nj5.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<link rel="stylesheet" href="./assets/index-DwKtAqyE.css">
 <style>
-#gate{position:fixed;inset:0;display:none;place-items:center;padding:20px;background:radial-gradient(circle at 50% 38%,#123f4a,#0c1424 75%)}
-#gate form{width:min(360px,90vw);padding:24px 22px;text-align:center;background:#292f3c;border:3px solid #d79a5b;color:#f3ead6}
-#gate img{width:96px;height:96px;margin:0 auto 12px;display:block}#gate h1{font-size:23px;font-weight:900;color:#ffd24a}
-#gate p{font-size:14px;margin:6px 0 16px;color:#c3c9d4}
-#gate input{width:100%;height:48px;text-align:center;font-size:22px;font-weight:800;letter-spacing:.2em;background:#12141b;border:2px solid #596275;color:#fff;-webkit-user-select:text;user-select:text}
-#gate button{width:100%;height:50px;margin-top:12px;background:#f0bc48;color:#3a1c06;font-size:18px;font-weight:900}#err{min-height:20px;margin-top:10px;font-size:14px;color:#ff8a78}
+.loading{display:grid;place-items:center;height:100dvh;color:#ffd54a;font-size:18px;font-family:'Galmuri11',monospace}
+#gate{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:20px;background:#14101c;font-family:'Galmuri11',monospace}
+#gate form{width:min(360px,90vw);padding:24px 22px;text-align:center;background:#211a2d;border:4px solid #e8b84b;box-shadow:0 8px 0 #000;color:#f8f1dc}
+#gate img{width:84px;height:84px;margin:0 auto 12px;display:block;image-rendering:pixelated}
+#gate h1{font-size:20px;margin:0;color:#ffd54a}
+#gate p{font-size:13px;margin:8px 0 16px;color:#bfb2d6;line-height:1.45}
+#gate input{width:100%;height:46px;text-align:center;font-size:22px;font-family:inherit;letter-spacing:.2em;background:#120d1a;border:3px solid #6b5b84;color:#fff;-webkit-user-select:text;user-select:text}
+#gate button{width:100%;height:48px;margin-top:12px;background:#e83b48;border:3px solid #ffe866;box-shadow:0 4px 0 #000;color:#fff;font-size:17px;font-weight:bold;font-family:inherit;cursor:pointer}
+#err{min-height:20px;margin-top:10px;font-size:13px;color:#ff7a8a}
 </style>
 </head>
 <body>
-<div id="root"><div class="loading">불러오는 중…</div></div>
+<div id="root"><div class="loading">도트 원정대 불러오는 중…</div></div>
 <div id="gate"><form>
-<img src="apple-touch-icon.png" alt=""><h1>타짜 군단 · 마왕성 올인</h1><p>입장 비밀번호를 입력해 주세요.<br>한 번만 입력하면 저장됩니다.</p>
-<input type="password" inputmode="numeric" autocomplete="off" aria-label="비밀번호"><button>입장하기</button><div id="err" role="alert"></div>
+<img src="apple-touch-icon.png" alt=""><h1>럭키 슬롯 원정대</h1><p>입장 비밀번호를 입력해 주세요.<br>한 번 입력하면 자동으로 기억됩니다.</p>
+<input type="password" inputmode="numeric" autocomplete="off" aria-label="비밀번호"><button>원정 출발하기</button><div id="err" role="alert"></div>
 </form></div>
 <script>
 (async()=>{
-  const E={"file":"./game-c42140179e.bin","salt":"fAYDrtkSpblxbCaXpqJT1g==","iv":"SCqOXxxFe40juhsZ","iter":200000}, KEY='olympus_pwa_pw_v1'; // 신들의 전쟁과 같은 저장 키: 이미 입장했다면 다시 묻지 않는다
+  const E={"file":"./game-28964646b5.bin","salt":"QM2BIvhlNvuGOWMFBwL4tQ==","iv":"NwgD5/GWEjAWhdRv","iter":200000}, KEY='olympus_pwa_pw_v1';
   if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), gate=document.getElementById('gate'), err=document.getElementById('err'), inp=gate.querySelector('input');
   const get=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
@@ -44,7 +49,7 @@
     gate.style.display='none';
     await import(URL.createObjectURL(new Blob([js],{type:'text/javascript'}))); return true;
   }
-  const fail=()=>{document.querySelector('.loading').textContent='불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'};
+  const fail=()=>{const el=document.querySelector('.loading');if(el)el.textContent='불러오지 못했습니다. 새로고침해 주세요.'};
   const saved=get();
   try{ if(saved&&await open(saved)) return }catch(e){console.error(e);return fail()}
   gate.style.display='grid';
