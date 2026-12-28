@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>슬롯 용사 30 · 스킬 진화 알피지</title>
+<title>슬롯 용사 50 · 도파민 스킬 각성 알피지</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#13101c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="슬롯용사30">
+<meta name="apple-mobile-web-app-title" content="슬롯용사50">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 
 
-<link rel="stylesheet" href="./assets/index-BK5x-bGq.css">
+<link rel="stylesheet" href="./assets/index-CMchMSQn.css">
 <style>
 .loading{display:grid;place-items:center;height:100dvh;color:#ffd54a;font-size:18px;font-family:'Galmuri11',monospace}
 #gate{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:20px;background:#13101c;font-family:'Galmuri11',monospace}
@@ -38,12 +38,12 @@
 <body>
 <div id="root"><div class="loading">불러오는 중…</div></div>
 <div id="gate"><form>
-<img src="apple-touch-icon.png" alt=""><h1>슬롯 용사 30</h1><p>비밀번호를 입력해 주세요.<br>이 기기에 비밀번호가 저장됩니다.</p>
+<img src="apple-touch-icon.png" alt=""><h1>슬롯 용사 50</h1><p>비밀번호를 입력해 주세요.<br>이 기기에 비밀번호가 저장됩니다.</p>
 <input type="password" inputmode="numeric" autocomplete="off" aria-label="비밀번호"><button>게임 시작</button><div id="err" role="alert"></div>
 </form></div>
 <script>
 (async()=>{
-  const E={"file":"./game-e25a275d67.bin","salt":"2lpz+3SxiN27vSsYAT7TyA==","iv":"+7rlPQdlRwifFk1s","iter":200000}, KEY='olympus_pwa_pw_v1';
+  const E={"file":"./game-9dba9ada34.bin","salt":"w4YMN8U4hiUVmGQqeDAERw==","iv":"PCyqXS9xBYkDAFUM","iter":200000}, KEY='olympus_pwa_pw_v1';
   if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), gate=document.getElementById('gate'), err=document.getElementById('err'), inp=gate.querySelector('input');
   const get=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
