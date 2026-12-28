@@ -1,4 +1,4 @@
-const PREFIX = 'hero-slot-30-', CACHE = PREFIX + '6c129d0ce3', SHELL = ["./","./game-6c129d0ce3.bin","./assets/index-BSOQoyOX.css","./manifest.webmanifest","./apple-touch-icon.png"];
+const PREFIX = 'hero-slot-30-', CACHE = PREFIX + '6f40ca4522', SHELL = ["./","./game-6f40ca4522.bin","./assets/index-DfcUgIcU.css","./manifest.webmanifest","./apple-touch-icon.png"];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
