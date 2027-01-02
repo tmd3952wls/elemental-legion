@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>각성 용사 · 별빛 성채의 결투</title>
+<title>각성 용사 · 열네 왕국 원정기</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#13101c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 
 
-<link rel="stylesheet" href="./assets/index-B3I5D1bb.css">
+<link rel="stylesheet" href="./assets/index-CSFpgx5Z.css">
 <style>
 .loading{display:grid;place-items:center;height:100dvh;color:#ffd54a;font-size:18px;font-family:'Galmuri11',monospace}
 #gate{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:20px;background:#13101c;font-family:'Galmuri11',monospace}
@@ -25,26 +25,34 @@
 #gate p{font-size:12.5px;margin:8px 0 14px;color:#b6a8cf;line-height:1.45}
 #gate input{width:100%;height:44px;text-align:center;font-size:21px;font-family:inherit;letter-spacing:.2em;background:#120d1a;border:3px solid #594a78;color:#fff;-webkit-user-select:text;user-select:text}
 #gate button{width:100%;height:46px;margin-top:12px;background:#e6394b;border:3px solid #ffe46b;box-shadow:0 4px 0 #000;color:#fff;font-size:16px;font-weight:bold;font-family:inherit;cursor:pointer}
-#gate{background:linear-gradient(#02051745,#05062375),url(./art/sky.webp) center/cover;overflow:auto}
+#gate{background:linear-gradient(#02051745,#05062375),url(./art/march-map0.webp) center/cover;overflow:auto}
 #gate form{background:linear-gradient(#202844f7,#121329fc);border:3px solid #ffcd67;box-shadow:0 0 0 5px #08071b,0 12px #070514,0 16px 55px #02021c;border-radius:14px}
 #gate img{border-radius:10px;border:2px solid #ffc759;box-shadow:0 4px #080919} @media(max-height:460px){#gate img{display:none}#gate form{padding:10px 15px}}
 #gate h1{font-size:32px;color:#ffdf79;text-shadow:0 3px #ae491a,0 6px #100719}
 #gate p{font-size:14px;color:#c2cdf6}
 #gate input{border-radius:6px;border-color:#60699c}
 #gate button{background:linear-gradient(#ffe788,#ffad21);color:#432204;border-radius:8px;box-shadow:0 4px #a8471f,0 7px #13091a}
+#gate form,#gate input,#gate button{border-radius:0}
+#gate{padding:12px;align-items:safe center}
+@media(orientation:landscape) and (max-height:510px){
+ #gate form{width:min(460px,94vw);padding:13px 27px}
+ #gate h1{font-size:26px}
+ #gate p{font-size:12px;margin:.6em 0}
+ #gate input,#gate button{height:40px}
+}
 #err{min-height:18px;margin-top:8px;font-size:12.5px;color:#ff7a8a}
 </style>
 </head>
 <body>
 <div id="root"><div class="loading">불러오는 중…</div></div>
 <div id="gate"><form>
-<img src="apple-touch-icon.png" alt=""><h1>각성 용사</h1><div style="margin-top:12px;color:#93f8ff">별빛 성채의 결투</div><p>비밀번호를 입력해 주세요.<br>이 기기에 비밀번호가 저장됩니다.</p>
+<img src="apple-touch-icon.png" alt=""><h1>각성 용사</h1><div style="margin-top:12px;color:#93f8ff">열네 왕국 원정기</div><p>비밀번호를 입력해 주세요.<br>이 기기에 비밀번호가 저장됩니다.</p>
 <input type="password" inputmode="numeric" autocomplete="off" aria-label="비밀번호"><button>게임 시작</button><div id="err" role="alert"></div>
 </form></div>
 <script>
 (async()=>{
-  const E={"file":"./game-56c7178798.bin","salt":"Pbt2nmJ8T/Hfx6+J2schYw==","iv":"6CmDotlKKq2pIB0x","iter":200000}, KEY='olympus_pwa_pw_v1';
-  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=56c7178798',{updateViaCache:'none'}).catch(()=>{});
+  const E={"file":"./game-0c9a4fd95f.bin","salt":"v0OmQGRsSLErYhUdUd38MQ==","iv":"AZxyuUzsnYBQWGbv","iter":200000}, KEY='olympus_pwa_pw_v1';
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=0c9a4fd95f',{updateViaCache:'none'}).catch(()=>{});
   const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), gate=document.getElementById('gate'), err=document.getElementById('err'), inp=gate.querySelector('input');
   const get=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
   const body=fetch(E.file).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}); body.catch(()=>{});
